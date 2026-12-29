@@ -31,12 +31,16 @@ const presentButton = document.querySelector('#present-button');
 
 function update() {
   const attendedSum = subject.lecture.attended * subject.lecture.weight + subject.tutorial.attended * subject.tutorial.weight + subject.lab.attended * subject.lab.weight;
-}
- 
-function total() {
   const totalSum = subject.lecture.total * subject.lecture.weight + subject.tutorial.total * subject.tutorial.weight + subject.lab.total * subject.lab.weight;
+  const percentage = (attendedSum / totalSum) * 100
+
+  const percent = document.querySelector('#percentage');
+  percent.innerHTML = `${percentage.toFixed(1)} %`;
 }
 
 presentButton.addEventListener('click', function() {
     console.log('Present button clicked!');
+    subject.lecture.attended += 1;
+    subject.lecture.total += 1;
+    update()
 });
