@@ -76,22 +76,45 @@ function update() {
 
   const targetRatio = currentSubject.target / 100;
 
-  const pointsNeeded = percentage >= currentSubject.target
-    ? 0
-    : targetRatio >= 1
-      ? Infinity
-      : (targetRatio * totalSum - attendedSum) / (1 - targetRatio);
+  // Calculate the additional weighted attendance required.
+  const pointsNeeded = targetRatio >= 1
+    ? Infinity
+    : Math.max(
+        0,
+        (targetRatio * totalSum - attendedSum) / (1 - targetRatio)
+      );
 
+  // Show the number of classes needed for each class type.
   if (totalSum === 0) {
-    prediction.innerHTML = 'Attend your first class to establish attendance.';
-  } else if (pointsNeeded === 0) {
-    prediction.innerHTML = "You're safe!";
-  } else if (pointsNeeded === Infinity) {
-    prediction.innerHTML = "You cannot reach 100% after missing a class.";
+    prediction.innerHTML =
+      'Attend your first class to establish attendance.';
+  } else if (percentage >= currentSubject.target) {
+    prediction.innerHTML = "You're at your target!";
+  } else if (targetRatio >= 1) {
+    prediction.innerHTML =
+      'A 100% target cannot be reached after missing a class.';
   } else {
-    prediction.innerHTML = `You need ${pointsNeeded.toFixed(1)} more weighted points to reach target.`;
+    const lecturesNeeded = Math.ceil(
+      pointsNeeded / currentSubject.lecture.weight - 0.000001
+    );
+
+    const tutorialsNeeded = Math.ceil(
+      pointsNeeded / currentSubject.tutorial.weight - 0.000001
+    );
+
+    const labsNeeded = Math.ceil(
+      pointsNeeded / currentSubject.lab.weight - 0.000001
+    );
+
+    prediction.innerHTML = `
+      To reach your target, attend the next:
+      <br>${lecturesNeeded} lectures, OR
+      <br>${tutorialsNeeded} tutorials, OR
+      <br>${labsNeeded} labs.
+    `;
   }
 
+  // Calculate how many classes can be skipped while staying at target.
   const missablePoints = percentage >= currentSubject.target && targetRatio > 0
     ? (attendedSum / targetRatio) - totalSum
     : 0;
@@ -109,9 +132,11 @@ function update() {
   );
 
   if (percentage < currentSubject.target) {
-    skipPrediction.innerHTML = 'Reach your target first before skipping classes.';
+    skipPrediction.innerHTML =
+      'Reach your target first before skipping classes.';
   } else if (targetRatio === 0) {
-    skipPrediction.innerHTML = 'You can miss classes without going below 0%.';
+    skipPrediction.innerHTML =
+      'You can miss classes without going below 0%.';
   } else {
     skipPrediction.innerHTML = `
       You can skip:
