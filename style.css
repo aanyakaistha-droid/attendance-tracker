@@ -88,6 +88,16 @@ h2 {
   margin-bottom: 14px;
 }
 
+/* Data note */
+
+.data-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
 /* Attendance display */
 
 .attendance-section {
