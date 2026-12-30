@@ -1,81 +1,139 @@
-let subject = {
-  name: "Physics",
-  target: 75,
 
-  lecture: {
-    attended: 4,
-    total: 5,
-    weight: 1
-  },
-  tutorial: {
-    attended: 4,
-    total: 5,
-    weight: 0.5
-  },
-  lab: {
-    attended: 4,
-    total: 5,
-    weight: 2
+let subjects = [
+  {
+    name: "Physics",
+    target: 75,
+
+    lecture: {
+      attended: 0,
+      total: 0,
+      weight: 1
+    },
+
+    tutorial: {
+      attended: 0,
+      total: 0,
+      weight: 0.5
+    },
+
+    lab: {
+      attended: 0,
+      total: 0,
+      weight: 2
+    }
   }
-};
+];
 
-console.log(subject.name);
-console.log(subject.lecture.attended);
-console.log(subject.tutorial.weight);
-console.log(subject.lab.total);
+let currentSubject = subjects[0];
 
 const subjectInput = document.querySelector('#subject');
-console.log(subjectInput);
-
 const classType = document.querySelector('#class-type');
 
 const presentButton = document.querySelector('#present-button');
+const missedButton = document.querySelector('#missed-button');
+const cancelledButton = document.querySelector('#cancelled-button');
+const saveButton = document.querySelector('#save-button');
+const addSubjectButton = document.querySelector('#add-subject-button');
+const subjectList = document.querySelector('#subject-list');
 
 function update() {
-  const attendedSum = subject.lecture.attended * subject.lecture.weight + subject.tutorial.attended * subject.tutorial.weight + subject.lab.attended * subject.lab.weight;
-  const totalSum = subject.lecture.total * subject.lecture.weight + subject.tutorial.total * subject.tutorial.weight + subject.lab.total * subject.lab.weight;
-  const percentage = (attendedSum / totalSum) * 100
+  const attendedSum =
+    currentSubject.lecture.attended * currentSubject.lecture.weight +
+    currentSubject.tutorial.attended * currentSubject.tutorial.weight +
+    currentSubject.lab.attended * currentSubject.lab.weight;
+
+  const totalSum =
+    currentSubject.lecture.total * currentSubject.lecture.weight +
+    currentSubject.tutorial.total * currentSubject.tutorial.weight +
+    currentSubject.lab.total * currentSubject.lab.weight;
+
+  const percentage = totalSum === 0 ? 0 : (attendedSum / totalSum) * 100;
 
   const percent = document.querySelector('#percentage');
   percent.innerHTML = `${percentage.toFixed(1)} %`;
-  
+
   const status = document.querySelector('#status');
 
-  if (percentage >= subject.target) {
+  if (percentage >= currentSubject.target) {
     status.innerHTML = 'Safe';
   } else {
     status.innerHTML = 'Low';
   }
 }
 
-presentButton.addEventListener('click', function() {
-    console.log('Present button clicked!');
-    subject[classType.value].attended += 1;
-    subject[classType.value].total += 1;
-    update();
-});
+function refreshSubjectList() {
+  subjectList.innerHTML = '';
 
-const missedButton = document.querySelector('#missed-button');
+  subjects.forEach(function(subject, index) {
+    const option = document.createElement('option');
+    option.value = index;
+    option.textContent = subject.name;
+    subjectList.appendChild(option);
+  });
+
+  subjectList.value = subjects.indexOf(currentSubject);
+}
+
+presentButton.addEventListener('click', function() {
+  currentSubject[classType.value].attended += 1;
+  currentSubject[classType.value].total += 1;
+  update();
+});
 
 missedButton.addEventListener('click', function() {
-    console.log('Missed button clicked!');
-    subject[classType.value].total += 1;
-    update();
+  currentSubject[classType.value].total += 1;
+  update();
 });
-
-const cancelledButton = document.querySelector('#cancelled-button');
 
 cancelledButton.addEventListener('click', function() {
   console.log('Class cancelled.');
 });
 
-const saveButton = document.querySelector('#save-button');
-
 saveButton.addEventListener('click', function() {
-  subject.name = subjectInput.value;
-  console.log('Subject saved:', subject.name);
+  currentSubject.name = subjectInput.value;
+  refreshSubjectList();
+  console.log('Subject saved:', currentSubject.name);
 });
 
+addSubjectButton.addEventListener('click', function() {
+  const newSubject = {
+    name: subjectInput.value,
+    target: 75,
 
+    lecture: {
+      attended: 0,
+      total: 0,
+      weight: 1
+    },
 
+    tutorial: {
+      attended: 0,
+      total: 0,
+      weight: 0.5
+    },
 
+    lab: {
+      attended: 0,
+      total: 0,
+      weight: 2
+    }
+  };
+
+  subjects.push(newSubject);
+  currentSubject = newSubject;
+
+  refreshSubjectList();
+  update();
+
+  console.log(subjects);
+});
+
+subjectList.addEventListener('change', function() {
+  currentSubject = subjects[Number(subjectList.value)];
+  subjectInput.value = currentSubject.name;
+  update();
+});
+
+refreshSubjectList();
+subjectInput.value = currentSubject.name;
+update();

@@ -6,26 +6,33 @@
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <h1>Attendance Tracker</h1>
-    <input type="text" id="subject" placeholder="subject">
+    <body>
+  <h1>Attendance Tracker</h1>
 
-    <select id="class-type">
-      <option value="lecture">Lecture</option>
-      <option value="tutorial">Tutorial</option>
-      <option value="lab">Lab</option>
-    </select>
-    
-    <input type="number" id = "attended" placeholder="attended">
-     <input type="number" id = "total" placeholder="total">
+  <input type="text" id="subject" placeholder="Subject">
 
-    <p id="percentage"></p>
-    <p id="status"></p>
+  <button id="add-subject-button">Add Subject</button>
 
-    <button id="save-button">Save</button>
-    <button id="present-button">Present</button>
-    <button id="missed-button">Missed</button>
-    <button id="cancelled-button">Cancelled</button>
+  <select id="subject-list"></select>
 
-    <script src="script.js"></script>
+  <select id="class-type">
+    <option value="lecture">Lecture</option>
+    <option value="tutorial">Tutorial</option>
+    <option value="lab">Lab</option>
+  </select>
+
+  <input type="number" id="attended" placeholder="Attended">
+  <input type="number" id="total" placeholder="Total">
+
+  <p id="percentage"></p>
+  <p id="status"></p>
+
+  <button id="save-button">Save</button>
+  <button id="present-button">Present</button>
+  <button id="missed-button">Missed</button>
+  <button id="cancelled-button">Cancelled</button>
+
+  <script src="script.js"></script>
+</body>
   </body>
 </html>
