@@ -1,4 +1,3 @@
-
 let subjects = [
   {
     name: "Physics",
@@ -35,6 +34,11 @@ const cancelledButton = document.querySelector('#cancelled-button');
 const saveButton = document.querySelector('#save-button');
 const addSubjectButton = document.querySelector('#add-subject-button');
 const subjectList = document.querySelector('#subject-list');
+const targetInput = document.querySelector('#target');
+
+const lectureWeightInput = document.querySelector('#lecture-weight');
+const tutorialWeightInput = document.querySelector('#tutorial-weight');
+const labWeightInput = document.querySelector('#lab-weight');
 
 function update() {
   const attendedSum =
@@ -72,6 +76,10 @@ function refreshSubjectList() {
   });
 
   subjectList.value = subjects.indexOf(currentSubject);
+  targetInput.value = currentSubject.target;
+  lectureWeightInput.value = currentSubject.lecture.weight;
+  tutorialWeightInput.value = currentSubject.tutorial.weight;
+  labWeightInput.value = currentSubject.lab.weight;
 }
 
 presentButton.addEventListener('click', function() {
@@ -91,7 +99,15 @@ cancelledButton.addEventListener('click', function() {
 
 saveButton.addEventListener('click', function() {
   currentSubject.name = subjectInput.value;
+  currentSubject.target = Number(targetInput.value);
+
+  currentSubject.lecture.weight = Number(lectureWeightInput.value);
+  currentSubject.tutorial.weight = Number(tutorialWeightInput.value);
+  currentSubject.lab.weight = Number(labWeightInput.value);
+
   refreshSubjectList();
+  update();
+
   console.log('Subject saved:', currentSubject.name);
 });
 
@@ -123,6 +139,7 @@ addSubjectButton.addEventListener('click', function() {
   currentSubject = newSubject;
 
   refreshSubjectList();
+  subjectInput.value = currentSubject.name;
   update();
 
   console.log(subjects);
@@ -130,7 +147,10 @@ addSubjectButton.addEventListener('click', function() {
 
 subjectList.addEventListener('change', function() {
   currentSubject = subjects[Number(subjectList.value)];
+
   subjectInput.value = currentSubject.name;
+  refreshSubjectList();
+
   update();
 });
 
