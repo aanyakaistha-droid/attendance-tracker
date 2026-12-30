@@ -1,30 +1,28 @@
 
-let subjects = JSON.parse(localStorage.getItem('subjects')) || [
-  {
-    name: "Physics",
-    target: 75,
+let subjects = [];
 
-    lecture: {
-      attended: 0,
-      total: 0,
-      weight: 1
-    },
+try {
+  subjects = JSON.parse(localStorage.getItem('subjects')) || [];
+} catch {
+  subjects = [];
+}
 
-    tutorial: {
-      attended: 0,
-      total: 0,
-      weight: 0.5
-    },
+// Remove the untouched starter Physics subject from the old version.
+if (
+  subjects.length === 1 &&
+  subjects[0].name === "Physics" &&
+  subjects[0].target === 75 &&
+  subjects[0].lecture?.attended === 0 &&
+  subjects[0].lecture?.total === 0 &&
+  subjects[0].tutorial?.attended === 0 &&
+  subjects[0].tutorial?.total === 0 &&
+  subjects[0].lab?.attended === 0 &&
+  subjects[0].lab?.total === 0
+) {
+  subjects = [];
+}
 
-    lab: {
-      attended: 0,
-      total: 0,
-      weight: 2
-    }
-  }
-];
-
-let currentSubject = subjects[0];
+let currentSubject = null;
 
 const subjectInput = document.querySelector('#subject');
 const classType = document.querySelector('#class-type');
@@ -41,7 +39,24 @@ const lectureWeightInput = document.querySelector('#lecture-weight');
 const tutorialWeightInput = document.querySelector('#tutorial-weight');
 const labWeightInput = document.querySelector('#lab-weight');
 
+const prediction = document.querySelector('#prediction');
+const skipPrediction = document.querySelector('#skip-prediction');
+const percent = document.querySelector('#percentage');
+const status = document.querySelector('#status');
+
+subjectInput.placeholder = 'Enter subject name (e.g. Mathematics)';
+
 function update() {
+  if (!currentSubject) {
+    percent.innerHTML = '—';
+    status.innerHTML = 'No subject selected';
+    prediction.innerHTML = 'Add a subject to establish attendance.';
+    skipPrediction.innerHTML = 'Your skip prediction will appear here.';
+
+    localStorage.setItem('subjects', JSON.stringify(subjects));
+    return;
+  }
+
   const attendedSum =
     currentSubject.lecture.attended * currentSubject.lecture.weight +
     currentSubject.tutorial.attended * currentSubject.tutorial.weight +
@@ -64,8 +79,6 @@ function update() {
       ? Infinity
       : (targetRatio * totalSum - attendedSum) / (1 - targetRatio);
 
-  const prediction = document.querySelector('#prediction');
-
   if (totalSum === 0) {
     prediction.innerHTML = 'Attend your first class to establish attendance.';
   } else if (pointsNeeded === 0) {
@@ -80,22 +93,20 @@ function update() {
     ? (attendedSum / targetRatio) - totalSum
     : 0;
 
-  const lectureSkips = currentSubject.lecture.weight > 0
-    ? Math.floor(missablePoints / currentSubject.lecture.weight)
-    : 0;
+  const lectureSkips = Math.floor(
+    (missablePoints + 0.000001) / currentSubject.lecture.weight
+  );
 
-  const tutorialSkips = currentSubject.tutorial.weight > 0
-    ? Math.floor(missablePoints / currentSubject.tutorial.weight)
-    : 0;
+  const tutorialSkips = Math.floor(
+    (missablePoints + 0.000001) / currentSubject.tutorial.weight
+  );
 
-  const labSkips = currentSubject.lab.weight > 0
-    ? Math.floor(missablePoints / currentSubject.lab.weight)
-    : 0;
-
-  const skipPrediction = document.querySelector('#skip-prediction');
+  const labSkips = Math.floor(
+    (missablePoints + 0.000001) / currentSubject.lab.weight
+  );
 
   if (percentage < currentSubject.target) {
-    skipPrediction.innerHTML = 'Pehle target pe toh aaja bunk uske baad';
+    skipPrediction.innerHTML = 'Reach your target first before skipping classes.';
   } else if (targetRatio === 0) {
     skipPrediction.innerHTML = 'You can miss classes without going below 0%.';
   } else {
@@ -107,16 +118,11 @@ function update() {
     `;
   }
 
-  const percent = document.querySelector('#percentage');
   percent.innerHTML = `${percentage.toFixed(1)} %`;
 
-  const status = document.querySelector('#status');
-
-  if (percentage >= currentSubject.target) {
-    status.innerHTML = 'Safe';
-  } else {
-    status.innerHTML = 'Low';
-  }
+  status.innerHTML = percentage >= currentSubject.target
+    ? 'Safe'
+    : 'Low';
 
   localStorage.setItem('subjects', JSON.stringify(subjects));
 }
@@ -124,22 +130,53 @@ function update() {
 function refreshSubjectList() {
   subjectList.innerHTML = '';
 
-  subjects.forEach(function(subject, index) {
+  if (subjects.length === 0) {
     const option = document.createElement('option');
-    option.value = index;
-    option.textContent = subject.name;
+    option.value = '';
+    option.textContent = 'Add subject';
+    option.disabled = true;
+    option.selected = true;
     subjectList.appendChild(option);
-  });
 
-  subjectList.value = subjects.indexOf(currentSubject);
+    currentSubject = null;
+  } else {
+    subjects.forEach(function(subject, index) {
+      const option = document.createElement('option');
+      option.value = index;
+      option.textContent = subject.name;
+      subjectList.appendChild(option);
+    });
 
-  targetInput.value = currentSubject.target;
-  lectureWeightInput.value = currentSubject.lecture.weight;
-  tutorialWeightInput.value = currentSubject.tutorial.weight;
-  labWeightInput.value = currentSubject.lab.weight;
+    if (!subjects.includes(currentSubject)) {
+      currentSubject = subjects[0];
+    }
+
+    subjectList.value = subjects.indexOf(currentSubject);
+
+    subjectInput.value = currentSubject.name;
+    targetInput.value = currentSubject.target;
+    lectureWeightInput.value = currentSubject.lecture.weight;
+    tutorialWeightInput.value = currentSubject.tutorial.weight;
+    labWeightInput.value = currentSubject.lab.weight;
+  }
+
+  const hasSubject = currentSubject !== null;
+
+  saveButton.disabled = !hasSubject;
+  presentButton.disabled = !hasSubject;
+  missedButton.disabled = !hasSubject;
+  cancelledButton.disabled = !hasSubject;
+
+  targetInput.disabled = !hasSubject;
+  lectureWeightInput.disabled = !hasSubject;
+  tutorialWeightInput.disabled = !hasSubject;
+  labWeightInput.disabled = !hasSubject;
+  classType.disabled = !hasSubject;
 }
 
 presentButton.addEventListener('click', function() {
+  if (!currentSubject) return;
+
   currentSubject[classType.value].attended += 1;
   currentSubject[classType.value].total += 1;
 
@@ -147,16 +184,20 @@ presentButton.addEventListener('click', function() {
 });
 
 missedButton.addEventListener('click', function() {
+  if (!currentSubject) return;
+
   currentSubject[classType.value].total += 1;
 
   update();
 });
 
 cancelledButton.addEventListener('click', function() {
-  console.log('Class cancelled.');
+  console.log('Class cancelled. Attendance unchanged.');
 });
 
 saveButton.addEventListener('click', function() {
+  if (!currentSubject) return;
+
   const name = subjectInput.value.trim();
   const target = Number(targetInput.value);
 
@@ -166,6 +207,16 @@ saveButton.addEventListener('click', function() {
 
   if (name === '') {
     alert('Subject name cannot be empty.');
+    return;
+  }
+
+  if (
+    subjects.some(subject =>
+      subject !== currentSubject &&
+      subject.name.toLowerCase() === name.toLowerCase()
+    )
+  ) {
+    alert('This subject already exists.');
     return;
   }
 
@@ -215,6 +266,15 @@ addSubjectButton.addEventListener('click', function() {
     return;
   }
 
+  if (
+    subjects.some(subject =>
+      subject.name.toLowerCase() === name.toLowerCase()
+    )
+  ) {
+    alert('This subject already exists.');
+    return;
+  }
+
   const newSubject = {
     name: name,
     target: 75,
@@ -242,22 +302,17 @@ addSubjectButton.addEventListener('click', function() {
   currentSubject = newSubject;
 
   refreshSubjectList();
-  subjectInput.value = currentSubject.name;
-
   update();
 
-  console.log(subjects);
+  console.log('Subject added:', name);
 });
 
 subjectList.addEventListener('change', function() {
   currentSubject = subjects[Number(subjectList.value)];
-
-  subjectInput.value = currentSubject.name;
 
   refreshSubjectList();
   update();
 });
 
 refreshSubjectList();
-subjectInput.value = currentSubject.name;
 update();
