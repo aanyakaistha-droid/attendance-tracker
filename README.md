@@ -25,7 +25,6 @@ I built this project after noticing how difficult it was to keep track of attend
 - HTML
 - CSS
 - JavaScript
-- LocalStorage
 
 ## 📌 Important Note
 
