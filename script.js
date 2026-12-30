@@ -52,6 +52,7 @@ function update() {
   if (!currentSubject) {
     percent.innerHTML = '—';
     status.innerHTML = 'No subject selected';
+    status.className = '';
     prediction.innerHTML = 'Add a subject to establish attendance.';
     skipPrediction.innerHTML = 'Your skip prediction will appear here.';
 
@@ -122,9 +123,13 @@ function update() {
 
   percent.innerHTML = `${percentage.toFixed(1)} %`;
 
-  status.innerHTML = percentage >= currentSubject.target
-    ? 'Safe'
-    : 'Low';
+  if (percentage >= currentSubject.target) {
+    status.innerHTML = 'Safe';
+    status.className = 'safe';
+  } else {
+    status.innerHTML = 'Low';
+    status.className = 'low';
+  }
 
   localStorage.setItem('subjects', JSON.stringify(subjects));
 }
