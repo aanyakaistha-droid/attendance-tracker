@@ -135,7 +135,7 @@ function refreshSubjectList() {
   if (subjects.length === 0) {
     const option = document.createElement('option');
     option.value = '';
-    option.textContent = 'Add a subject to get started';
+    option.textContent = 'Add subject';
     option.disabled = true;
     option.selected = true;
     subjectList.appendChild(option);
