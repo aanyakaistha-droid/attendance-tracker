@@ -32,6 +32,8 @@ const missedButton = document.querySelector('#missed-button');
 const cancelledButton = document.querySelector('#cancelled-button');
 const saveButton = document.querySelector('#save-button');
 const addSubjectButton = document.querySelector('#add-subject-button');
+const deleteSubjectButton = document.querySelector('#delete-subject-button');
+
 const subjectList = document.querySelector('#subject-list');
 const targetInput = document.querySelector('#target');
 
@@ -133,7 +135,7 @@ function refreshSubjectList() {
   if (subjects.length === 0) {
     const option = document.createElement('option');
     option.value = '';
-    option.textContent = 'Add subject';
+    option.textContent = 'Add a subject to get started';
     option.disabled = true;
     option.selected = true;
     subjectList.appendChild(option);
@@ -166,6 +168,7 @@ function refreshSubjectList() {
   presentButton.disabled = !hasSubject;
   missedButton.disabled = !hasSubject;
   cancelledButton.disabled = !hasSubject;
+  deleteSubjectButton.disabled = !hasSubject;
 
   targetInput.disabled = !hasSubject;
   lectureWeightInput.disabled = !hasSubject;
@@ -305,6 +308,25 @@ addSubjectButton.addEventListener('click', function() {
   update();
 
   console.log('Subject added:', name);
+});
+
+deleteSubjectButton.addEventListener('click', function() {
+  if (!currentSubject) return;
+
+  const confirmDelete = confirm(
+    `Delete ${currentSubject.name} and all its attendance data?`
+  );
+
+  if (!confirmDelete) return;
+
+  subjects = subjects.filter(subject => subject !== currentSubject);
+
+  currentSubject = subjects.length > 0 ? subjects[0] : null;
+
+  refreshSubjectList();
+  update();
+
+  console.log('Subject deleted.');
 });
 
 subjectList.addEventListener('change', function() {
