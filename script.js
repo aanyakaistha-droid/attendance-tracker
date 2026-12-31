@@ -368,3 +368,36 @@ subjectList.addEventListener('change', function() {
 
 refreshSubjectList();
 update();
+
+
+const BACKUP_KEY = 'subjects';
+
+document.querySelector('#export-button').addEventListener('click', () => {
+  const data = localStorage.getItem(BACKUP_KEY);
+  if (!data) {
+    alert('Nothing to export yet.');
+    return;
+  }
+  const blob = new Blob([data], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'attendance-backup.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+document.querySelector('#import-input').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!parsed || typeof parsed !== 'object') throw new Error('bad file');
+    if (confirm('This will replace your current data. Continue?')) {
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(parsed));
+      location.reload();
+    }
+  } catch {
+    alert('That is not a valid backup file.');
+  }
+  event.target.value = '';
+});
