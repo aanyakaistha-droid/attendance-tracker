@@ -7,7 +7,6 @@ try {
   subjects = [];
 }
 
-// Remove the untouched starter Physics subject from the old version.
 if (
   subjects.length === 1 &&
   subjects[0].name === "Physics" &&
@@ -70,13 +69,20 @@ function update() {
     currentSubject.tutorial.total * currentSubject.tutorial.weight +
     currentSubject.lab.total * currentSubject.lab.weight;
 
-  const percentage = totalSum === 0
-    ? 0
-    : (attendedSum / totalSum) * 100;
+  if (totalSum === 0) {
+    percent.innerHTML = '—';
+    status.innerHTML = 'No classes yet';
+    status.className = '';
+    prediction.innerHTML = 'Attend your first class to establish attendance.';
+    skipPrediction.innerHTML = 'Your skip prediction will appear here.';
 
+    localStorage.setItem('subjects', JSON.stringify(subjects));
+    return;
+  }
+
+  const percentage = (attendedSum / totalSum) * 100;
   const targetRatio = currentSubject.target / 100;
 
-  // Calculate the additional weighted attendance required.
   const pointsNeeded = targetRatio >= 1
     ? Infinity
     : Math.max(
@@ -84,11 +90,7 @@ function update() {
         (targetRatio * totalSum - attendedSum) / (1 - targetRatio)
       );
 
-  // Show the number of classes needed for each class type.
-  if (totalSum === 0) {
-    prediction.innerHTML =
-      'Attend your first class to establish attendance.';
-  } else if (percentage >= currentSubject.target) {
+  if (percentage >= currentSubject.target) {
     prediction.innerHTML = "You're at your target!";
   } else if (targetRatio >= 1) {
     prediction.innerHTML =
@@ -114,10 +116,10 @@ function update() {
     `;
   }
 
-  // Calculate how many classes can be skipped while staying at target.
-  const missablePoints = percentage >= currentSubject.target && targetRatio > 0
-    ? (attendedSum / targetRatio) - totalSum
-    : 0;
+  const missablePoints =
+    percentage >= currentSubject.target && targetRatio > 0
+      ? (attendedSum / targetRatio) - totalSum
+      : 0;
 
   const lectureSkips = Math.floor(
     (missablePoints + 0.000001) / currentSubject.lecture.weight
@@ -369,29 +371,38 @@ subjectList.addEventListener('change', function() {
 refreshSubjectList();
 update();
 
-
 const BACKUP_KEY = 'subjects';
 
 document.querySelector('#export-button').addEventListener('click', () => {
   const data = localStorage.getItem(BACKUP_KEY);
+
   if (!data) {
     alert('Nothing to export yet.');
     return;
   }
+
   const blob = new Blob([data], { type: 'application/json' });
   const link = document.createElement('a');
+
   link.href = URL.createObjectURL(blob);
   link.download = 'attendance-backup.json';
   link.click();
+
   URL.revokeObjectURL(link.href);
 });
 
 document.querySelector('#import-input').addEventListener('change', async (event) => {
   const file = event.target.files[0];
+
   if (!file) return;
+
   try {
     const parsed = JSON.parse(await file.text());
-    if (!parsed || typeof parsed !== 'object') throw new Error('bad file');
+
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('bad file');
+    }
+
     if (confirm('This will replace your current data. Continue?')) {
       localStorage.setItem(BACKUP_KEY, JSON.stringify(parsed));
       location.reload();
@@ -399,5 +410,6 @@ document.querySelector('#import-input').addEventListener('change', async (event)
   } catch {
     alert('That is not a valid backup file.');
   }
+
   event.target.value = '';
 });
