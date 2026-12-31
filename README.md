@@ -1,66 +1,49 @@
-
 # Attendance Tracker 📚
 
-A simple, student-built attendance tracker designed to make managing college attendance easier.
+A simple, student-built attendance tracker that makes college attendance easier to manage.
 
-I built this project after noticing how difficult it was to keep track of attendance during my first semester. The goal was to create a tool that helps students monitor their attendance, understand how many classes they can afford to miss, and calculate how many more they need to attend to reach their target.
+![Attendance Tracker screenshot](screenshot.png)
+
+I built it after struggling to keep track of my attendance in my first semester. It helps you monitor your attendance, see how many classes you can afford to miss, and work out how many you need to attend to reach your target.
 
 ## 🌐 Live Demo
 
-**[Open Attendance Tracker](https://aanyakaistha-droid.github.io/attendance-tracker/)**
+[Open Attendance Tracker](https://aanyakaistha-droid.github.io/attendance-tracker/)
 
 ## ✨ Features
 
-- **Multiple Subjects:** Add, manage and switch between different subjects.
-- **Class-wise Tracking:** Track lectures, tutorials and labs separately.
-- **Custom Attendance Targets:** Set an individual attendance target for each subject.
-- **Custom Weightages:** Adjust the weight of lectures, tutorials and labs.
-- **Weighted Attendance Calculation:** Automatically calculate attendance based on class weightages.
-- **Attendance Predictions:** Find out how many classes you need to attend to reach your target.
-- **Skip Predictions:** See how many classes you can miss while maintaining your target.
-- **Automatic Saving:** Attendance data is saved locally in your browser.
+- **Multiple subjects:** add and switch between them.
+- **Class types:** track lectures, tutorials and labs separately.
+- **Custom targets:** set an attendance target for each subject.
+- **Custom weightages:** adjust the weight of lectures, tutorials and labs.
+- **Weighted percentage:** calculated automatically.
+- **Predictions:** see how many classes you need to attend or can skip.
+- **Automatic saving:** your data is saved in your browser.
+- **Backup:** export your data to a file and import it again.
 
 ## 🛠️ Built With
 
-- HTML
-- CSS
-- JavaScript
+HTML, CSS and JavaScript.
 
 ## 📌 Important Note
 
-Attendance data is stored in the browser's localStorage.
+Your attendance data is stored in your browser's localStorage.
 
-- Data is saved on the current browser and device only.
-- Data does not automatically sync across devices.
-- Clearing browser data may permanently erase saved attendance information.
-- There are currently no user accounts or cloud backups.
+- It stays on the current browser and device. There are no accounts or cloud sync.
+- Clearing browser data can permanently erase it, so **export a backup** first.
+- To move to another device, export there and import on the new one.
 
-**Please maintain an independent record of your official attendance.**
+Always check your numbers against your official attendance record.
 
-## 🚀 Getting Started
-
-You can use the tracker directly through the live website:
-
-[https://aanyakaistha-droid.github.io/attendance-tracker/](https://aanyakaistha-droid.github.io/attendance-tracker/)
-
-Or run it locally:
+## 🚀 Run It Locally
 
 1. Clone this repository.
 2. Open the project folder.
 3. Open `index.html` in your browser.
-4. Start adding your subjects and tracking attendance!
 
-## 💡 Feedback & Contributions
+## 💡 Feedback
 
-This is an evolving project, and I'm continuously working on improving it.
-
-If you try the tracker, I'd love to hear your feedback!
-
-Feel free to share:
-- Bugs or calculation errors.
-- Feature requests.
-- Suggestions for improving the interface.
-- Ideas that could make the tracker more useful for students.
+This is an evolving project. Bug reports, wrong calculations, feature ideas and design suggestions are all welcome.
 
 ## 👩‍💻 Author
 
@@ -69,6 +52,4 @@ Feel free to share:
 - [GitHub](https://github.com/aanyakaistha-droid)
 - [LinkedIn](https://www.linkedin.com/in/aanya-kaistha/)
 
----
-
-*Built by a student, for students. 💙*
+Built by a student, for students. 💙
